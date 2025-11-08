@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Портфолио студента - Учебные проекты</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            line-height: 1.6;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 2rem 0;
+            text-align: center;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.2em;
+        }
+        
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin: 2rem 0;
+        }
+        
+        .project-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        
+        .project-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+        }
+        
+        .project-card h3 {
+            color: #2c3e50;
+            margin-bottom: 12px;
+            font-size: 1.3em;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 6px;
+        }
+        
+        .status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            margin-bottom: 12px;
+            font-weight: bold;
+        }
+        
+        .completed {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .tech-stack {
+            margin: 12px 0;
+            font-size: 0.9em;
+            color: #555;
+        }
+        
+        .tech-stack strong {
+            color: #2c3e50;
+        }
+        
+        .description {
+            margin-bottom: 12px;
+            color: #555;
+            line-height: 1.5;
+            font-size: 0.95em;
+        }
+        
+        .features {
+            margin: 12px 0;
+            padding-left: 18px;
+        }
+        
+        .features li {
+            margin-bottom: 6px;
+            color: #555;
+            font-size: 0.9em;
+        }
+        
+        .screenshot-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 8px;
+            margin: 15px 0;
+        }
+        
+        .screenshot {
+            width: 100%;
+            border-radius: 6px;
+            border: 2px solid #e9ecef;
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .screenshot:hover {
+            transform: scale(1.05);
+            border-color: #3498db;
+        }
+        
+        .code-preview {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 12px;
+            border-radius: 6px;
+            margin: 12px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            overflow-x: auto;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+        
+        .clock-screenshots {
+            display: flex;
+            gap: 10px;
+            margin: 12px 0;
+            flex-wrap: wrap;
+        }
+        
+        .clock-screenshot {
+            flex: 1;
+            min-width: 150px;
+            max-width: 200px;
+            border-radius: 6px;
+            border: 2px solid #e9ecef;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        
+        .clock-screenshot:hover {
+            transform: scale(1.05);
+            border-color: #3498db;
+        }
+
+        /* Модальное окно */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.9);
+            animation: fadeIn 0.3s;
+        }
+
+        .modal-content {
+            position: relative;
+            margin: auto;
+            display: block;
+            max-height: 90vh;
+            max-width: 90vw;
+            top: 50%;
+            transform: translateY(-50%);
+            border-radius: 10px;
+            object-fit: contain;
+        }
+
+        /* Особые стили для мобильных скриншотов */
+        .mobile-screenshot {
+            max-width: 400px;
+            width: auto;
+            height: auto;
+        }
+
+        .modal-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255,255,255,0.8);
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 24px;
+            cursor: pointer;
+            transition: background 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-nav:hover {
+            background: rgba(255,255,255,1);
+        }
+
+        .prev {
+            left: 20px;
+        }
+
+        .next {
+            right: 20px;
+        }
+
+        .close {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: white;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .close:hover {
+            color: #3498db;
+        }
+
+        .image-counter {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-size: 18px;
+            background: rgba(0,0,0,0.7);
+            padding: 8px 16px;
+            border-radius: 20px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Стили для скроллбара */
+        .project-card::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .project-card::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+        
+        .project-card::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 3px;
+        }
+        
+        .project-card::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+        
+        @media (max-width: 768px) {
+            .projects-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .container {
+                padding: 10px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .clock-screenshots {
+                flex-direction: column;
+            }
+            
+            .project-card {
+                padding: 15px;
+                max-height: 500px;
+            }
+            
+            .screenshot-gallery {
+                grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            }
+
+            .modal-nav {
+                width: 40px;
+                height: 40px;
+                font-size: 18px;
+            }
+
+            .prev {
+                left: 10px;
+            }
+
+            .next {
+                right: 10px;
+            }
+
+            .close {
+                top: 10px;
+                right: 20px;
+                font-size: 30px;
+            }
+
+            /* На мобильных модальное окно занимает почти весь экран */
+            .modal-content {
+                max-width: 95vw;
+                max-height: 95vh;
+            }
+
+            .mobile-screenshot {
+                max-width: 95vw;
+                width: auto;
+                height: auto;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .project-card {
+                max-height: 400px;
+            }
+            
+            .screenshot-gallery {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .modal-content {
+                max-width: 98vw;
+                max-height: 98vh;
+            }
+
+            .mobile-screenshot {
+                max-width: 98vw;
+            }
+        }
+
+        /* Для очень высоких экранов */
+        @media (max-height: 700px) {
+            .modal-content {
+                max-height: 85vh;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Учебные проекты</h1>
+            <p class="subtitle">Портфолио студента по разработке программного обеспечения</p>
+        </header>
+
+        <section class="projects-grid">
+            <!-- Задача 1: Линейный алгоритм -->
+            <div class="project-card">
+                <h3>Задача линейного алгоритма</h3>
+                <span class="status completed">Завершено</span>
+                <p class="description">Решение математических задач с обработкой исключений и проверкой входных данных.</p>
+                <div class="tech-stack">
+                    <strong>Технологии:</strong> Java, обработка исключений
+                </div>
+                <ul class="features">
+                    <li>Решение задачи о распределении книг</li>
+                    <li>Пользовательские исключения</li>
+                    <li>Обработка ошибок ввода</li>
+                    <li>Проверка целочисленного решения</li>
+                </ul>
+                <div class="code-preview">
+if ((totalBooks + 5) % 5 != 0)
+    throw new InvalidDataException();
+int shelf1 = (totalBooks + 5) / 5;
+                </div>
+            </div>
+
+            <!-- Задача 2: Разветвляющийся алгоритм -->
+            <div class="project-card">
+                <h3>Задача разветвляющегося алгоритма</h3>
+                <span class="status completed">Завершено</span>
+                <p class="description">Определение знака числа с обработкой граничных случаев.</p>
+                <div class="tech-stack">
+                    <strong>Технологии:</strong> Java, условные операторы
+                </div>
+                <ul class="features">
+                    <li>Определение знака числа</li>
+                    <li>Проверка больших чисел</li>
+                    <li>Обработка некорректного ввода</li>
+                    <li>Использование Math.abs()</li>
+                </ul>
+            </div>
+
+            <!-- Задача 3: Циклический алгоритм -->
+            <div class="project-card">
+                <h3>Задача циклического алгоритма</h3>
+                <span class="status completed">Завершено</span>
+                <p class="description">Вычисление факториала числа с использованием циклов.</p>
+                <div class="tech-stack">
+                    <strong>Технологии:</strong> Java, циклы
+                </div>
+                <ul class="features">
+                    <li>Вычисление факториала</li>
+                    <li>Проверка отрицательных чисел</li>
+                    <li>Тип long для больших значений</li>
+                    <li>Обработка исключений</li>
+                </ul>
+                <div class="code-preview">
+long factorial = 1;
+for (int i = 1; i <= n; i++) {
+    factorial *= i;
+}
+                </div>
+            </div>
+
+            <!-- Задача 4: Проектирование классов -->
+            <div class="project-card">
+                <h3>Проектирование классов</h3>
+                <span class="status completed">Завершено</span>
+                <p class="description">ООП проектирование системы управления библиотекой.</p>
+                <div class="tech-stack">
+                    <strong>Технологии:</strong> Java, ООП, UML
+                </div>
+                <ul class="features">
+                    <li>Класс Book с полями</li>
+                    <li>Класс Library для управления</li>
+                    <li>Методы добавления книг</li>
+                    <li>Принципы инкапсуляции</li>
+                </ul>
+            </div>
+
+            <!-- Задача 5: Графический интерфейс -->
+            <div class="project-card">
+                <h3>Графический интерфейс - Часы</h3>
+                <span class="status completed">Завершено</span>
+                <p class="description">Часы с цифровым и аналоговым отображением на Java Swing.</p>
+                <div class="tech-stack">
+                    <strong>Технологии:</strong> Java Swing, Graphics2D
+                </div>
+                <ul class="features">
+                    <li>Цифровые и аналоговые часы</li>
+                    <li>Интерфейс с вкладками</li>
+                    <li>Плавное движение стрелок</li>
+                    <li>Антиалиасинг графики</li>
+                </ul>
+                <div class="clock-screenshots">
+                    <img src="digital-clock.png" alt="Цифровые часы" class="clock-screenshot" onclick="openModal('clockImages', 0)">
+                    <img src="analog-clock.png" alt="Аналоговые часы" class="clock-screenshot" onclick="openModal('clockImages', 1)">
+                </div>
+            </div>
+
+            <!-- Задача 6: Ассемблер -->
+            <div class="project-card">
+                <h3>Ассемблер</h3>
+                <span class="status completed">Завершено</span>
+                <p class="description">Низкоуровневое программирование на языке ассемблера.</p>
+                <div class="tech-stack">
+                    <strong>Технологии:</strong> Assembly x86
+                </div>
+                <ul class="features">
+                    <li>Операции сдвига</li>
+                    <li>Процедуры Padd и Psub</li>
+                    <li>Работа с регистрами</li>
+                    <li>Системные вызовы</li>
+                </ul>
+                <div class="code-preview">
+section .text
+global _start
+_start:
+    mov rax, [N]
+    shl rax, 1
+                </div>
+            </div>
+
+            <!-- АИС -->
+            <div class="project-card">
+                <h3>АИС Документооборот</h3>
+                <span class="status completed">Завершено</span>
+                <p class="description">Система документооборота предприятия с полным циклом управления.</p>
+                <div class="tech-stack">
+                    <strong>Технологии:</strong> Java, Swing, PostgreSQL
+                </div>
+                <ul class="features">
+                    <li>Управление пользователями</li>
+                    <li>Полный цикл документооборота</li>
+                    <li>Маршруты согласования</li>
+                    <li>Система отчетности</li>
+                </ul>
+                <div class="screenshot-gallery">
+                    <img src="2025-11-08_18-02-02.png" alt="Авторизация" class="screenshot" onclick="openModal('aisImages', 0)">
+                    <img src="2025-11-08_18-02-46.png" alt="Главное меню" class="screenshot" onclick="openModal('aisImages', 1)">
+                    <img src="2025-11-08_18-09-47.png" alt="Пользователи" class="screenshot" onclick="openModal('aisImages', 2)">
+                    <img src="2025-11-08_18-12-53.png" alt="Документы" class="screenshot" onclick="openModal('aisImages', 3)">
+                    <img src="2025-11-08_18-13-32.png" alt="Отчеты" class="screenshot" onclick="openModal('aisImages', 4)">
+                </div>
+            </div>
+
+            <!-- Мобильное приложение -->
+            <div class="project-card">
+                <h3>Мобильное приложение</h3>
+                <span class="status completed">Завершено</span>
+                <p class="description">Приложение для покупки билетов в кино на Kotlin.</p>
+                <div class="tech-stack">
+                    <strong>Технологии:</strong> Android, Kotlin, Jetpack Compose
+                </div>
+                <ul class="features">
+                    <li>Каталог фильмов</li>
+                    <li>Выбор билетов</li>
+                    <li>Современный UI</li>
+                    <li>Подтверждение покупки</li>
+                </ul>
+                <div class="screenshot-gallery">
+                    <img src="5221966176903171982.jpg" alt="Главный экран" class="screenshot" onclick="openModal('mobileImages', 0)">
+                    <img src="5221966176903171983.jpg" alt="Покупка билетов" class="screenshot" onclick="openModal('mobileImages', 1)">
+                    <img src="5221966176903171984.jpg" alt="Подтверждение" class="screenshot" onclick="openModal('mobileImages', 2)">
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <p>&copy; 2025 Учебные проекты. Специальность 09.02.07 «Информационные системы и программирование»</p>
+            <p>Все проекты выполнены в рамках учебной практики УП.01</p>
+        </footer>
+    </div>
+
+    <!-- Модальное окно -->
+    <div id="imageModal" class="modal">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <button class="modal-nav prev" onclick="changeImage(-1)">&#10094;</button>
+        <button class="modal-nav next" onclick="changeImage(1)">&#10095;</button>
+        <img class="modal-content" id="modalImage">
+        <div class="image-counter" id="imageCounter"></div>
+    </div>
+
+    <script>
+        // Данные изображений для каждого проекта
+        const imageCollections = {
+            clockImages: [
+                {src: 'digital-clock.png', alt: 'Цифровые часы', type: 'desktop'},
+                {src: 'analog-clock.png', alt: 'Аналоговые часы', type: 'desktop'}
+            ],
+            aisImages: [
+                {src: '2025-11-08_18-02-02.png', alt: 'Авторизация АИС', type: 'desktop'},
+                {src: '2025-11-08_18-02-46.png', alt: 'Главное меню АИС', type: 'desktop'},
+                {src: '2025-11-08_18-09-47.png', alt: 'Управление пользователями', type: 'desktop'},
+                {src: '2025-11-08_18-12-53.png', alt: 'Управление документами', type: 'desktop'},
+                {src: '2025-11-08_18-13-32.png', alt: 'Система отчетности', type: 'desktop'}
+            ],
+            mobileImages: [
+                {src: '5221966176903171982.jpg', alt: 'Главный экран приложения', type: 'mobile'},
+                {src: '5221966176903171983.jpg', alt: 'Экран покупки билетов', type: 'mobile'},
+                {src: '5221966176903171984.jpg', alt: 'Подтверждение покупки', type: 'mobile'}
+            ]
+        };
+
+        let currentCollection = [];
+        let currentIndex = 0;
+
+        function openModal(collectionName, index) {
+            currentCollection = imageCollections[collectionName];
+            currentIndex = index;
+            showImage();
+            document.getElementById('imageModal').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('imageModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+            // Убираем класс mobile-screenshot при закрытии
+            document.getElementById('modalImage').classList.remove('mobile-screenshot');
+        }
+
+        function changeImage(direction) {
+            currentIndex += direction;
+            if (currentIndex >= currentCollection.length) {
+                currentIndex = 0;
+            } else if (currentIndex < 0) {
+                currentIndex = currentCollection.length - 1;
+            }
+            showImage();
+        }
+
+        function showImage() {
+            const modalImage = document.getElementById('modalImage');
+            const imageCounter = document.getElementById('imageCounter');
+            const currentImage = currentCollection[currentIndex];
+            
+            modalImage.src = currentImage.src;
+            modalImage.alt = currentImage.alt;
+            imageCounter.textContent = `${currentIndex + 1} / ${currentCollection.length}`;
+            
+            // Добавляем специальный класс для мобильных скриншотов
+            if (currentImage.type === 'mobile') {
+                modalImage.classList.add('mobile-screenshot');
+            } else {
+                modalImage.classList.remove('mobile-screenshot');
+            }
+        }
+
+        // Закрытие по клику вне изображения
+        document.getElementById('imageModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Навигация клавишами
+        document.addEventListener('keydown', function(e) {
+            if (document.getElementById('imageModal').style.display === 'block') {
+                if (e.key === 'ArrowLeft') {
+                    changeImage(-1);
+                } else if (e.key === 'ArrowRight') {
+                    changeImage(1);
+                } else if (e.key === 'Escape') {
+                    closeModal();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
